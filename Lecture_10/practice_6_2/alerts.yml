@@ -1,0 +1,10 @@
+groups:
+  - name: flask-api
+    rules:
+      - alert: FlaskApiDown
+        expr: up{job="flask-api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape the Flask API"
