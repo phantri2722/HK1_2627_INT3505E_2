@@ -1,0 +1,42 @@
+name: Lecture 10 Homework 1
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    defaults:
+      run:
+        working-directory: Lecture_10/practice_4_1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: |
+          python -m pip install -r requirements.txt pytest
+          python -m pytest -q
+
+      - name: Sign in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish the image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-lecture10:${GITHUB_SHA}"
+          docker build --tag "$image" .
+          docker push "$image"
